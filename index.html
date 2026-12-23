@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reparatur-Anfrage – 3D-Druck</title>
+<style>
+:root{--ak:#e4600a;--text:#1b1f24;--mut:#667085;--linie:#e1ded7;--bg:#f6f5f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 -apple-system,"SF Pro Text",Helvetica,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:22px 18px 60px}h1{font-size:26px;margin:0 0 6px}h2{font-size:17px;margin:24px 0 8px}
+.mut{color:var(--mut)}.karte{background:#fff;border:1px solid var(--linie);border-radius:16px;padding:16px 18px;margin-top:14px}
+label{display:block;font-size:15px;color:var(--mut);margin:12px 0 4px}input,textarea,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--linie);border-radius:11px;background:#fff}
+textarea{min-height:90px}.wahl{display:flex;flex-wrap:wrap;gap:8px}.wahl button{flex:1 1 45%;font:inherit;font-size:15px;padding:11px;border-radius:11px;border:1px solid var(--linie);background:#fff}
+.wahl button.an{border-color:var(--ak);background:#fff3ea;color:var(--ak);font-weight:600}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.fotos div{position:relative}.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.fotos b{position:absolute;top:4px;right:4px;background:#000a;color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;cursor:pointer}
+.knopf{display:block;width:100%;font:inherit;font-weight:600;padding:14px;border-radius:13px;border:0;background:var(--ak);color:#fff;margin-top:16px}
+.knopf.zwei{background:#fff;color:var(--ak);border:1px solid var(--ak)}ul{padding-left:20px;margin:6px 0}.hinweis{font-size:14px;color:var(--mut)}
+.warn{background:#fdecec;color:#9b1c1c;border-radius:12px;padding:10px 12px;font-size:15px}.ok{background:#e8f6ee;color:#14633b;border-radius:12px;padding:12px;margin-top:12px;display:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--text);margin-top:12px}.check input{width:22px;height:22px;flex:none;margin-top:2px}
+</style></head><body><main>
+<h1>🛠 Reparatur-Anfrage</h1>
+<p class="mut">Ein Teil ist kaputt oder fehlt? Hier ein paar Fotos und Angaben machen – ich prüfe, ob ich es im 3D-Druck nachbauen kann, und melde mich mit einem Preis.</p>
+
+<div class="karte"><h2 style="margin-top:0">1. Was ist es?</h2>
+  <label>Ihr Name</label><input id="name" autocomplete="name">
+  <label>E-Mail oder Telefon (für die Rückmeldung)</label><input id="kontakt" autocomplete="email">
+  <label>Was ist das für ein Teil? Wozu gehört es?</label><input id="teil" placeholder="z. B. Deckel der Gewürzdose, Halter vom Rasenmäher-Korb">
+  <label>Hersteller / Modell / Ersatzteil-Nummer (falls bekannt)</label><input id="original" placeholder="steht oft auf dem Gerät oder Typenschild"></div>
+
+<div class="karte"><h2 style="margin-top:0">2. Was ist passiert?</h2>
+  <div class="wahl" id="schaden"><button data-s="gebrochen" class="an">💥 Gebrochen</button><button data-s="fehlt">🧩 Stück fehlt</button><button data-s="verformt">〰️ Verformt</button><button data-s="verschlissen">⚙️ Abgenutzt</button><button data-s="nachdrucken">🖨 Ganz verloren / nochmal</button></div>
+  <label>Beschreibung</label><textarea id="text" placeholder="Wo ist es gebrochen? Was muss es aushalten? Muss es stramm sitzen?"></textarea>
+  <label>Wo wird es eingesetzt?</label><select id="einsatz"><option>Innen, normale Temperatur</option><option>Küche / spülmaschinenfest</option><option>Draußen (Sonne, Regen, Frost)</option><option>Wird warm (Auto, Heizung, Gerät)</option><option>Muss biegsam sein</option><option>Weiß nicht</option></select></div>
+
+<div class="karte"><h2 style="margin-top:0">3. Maße (wenn möglich)</h2>
+  <p class="hinweis">Mit Lineal oder Messschieber in Millimetern. Je mehr, desto genauer – besonders Löcher, Zapfen und alles, was irgendwo hineinpassen muss.</p>
+  <label>Länge × Breite × Höhe (mm)</label><input id="aussen" inputmode="decimal" placeholder="z. B. 62 × 40 × 18">
+  <label>Löcher, Zapfen, Gewinde, sonstige Maße</label><textarea id="masse" placeholder="z. B. Loch innen 8 mm, Zapfen 5 mm, Wand 2 mm"></textarea></div>
+
+<div class="karte"><h2 style="margin-top:0">4. Fotos</h2>
+  <ul class="hinweis"><li>Von oben, von der Seite und die Bruchstelle nah</li><li>Ein Lineal oder eine Münze daneben legen (für die Größe)</li><li>Bruchstücke so hinlegen, wie sie zusammengehören</li><li>Wenn möglich auch das Gegenstück (wo es hineinpasst)</li></ul>
+  <input type="file" id="datei" accept="image/*" multiple hidden>
+  <button class="knopf zwei" id="fotoKnopf">📷 Fotos hinzufügen (bis 8)</button>
+  <div class="fotos" id="fotos"></div></div>
+
+<div class="karte"><h2 style="margin-top:0">5. Wichtig</h2>
+  <p class="warn">Ich drucke <b>keine sicherheitsrelevanten Teile</b> nach – z. B. für Bremsen, Lenkung, Gas-, Strom- oder Heizungsanlagen, Kindersitze, Spielzeug für Kleinkinder oder Teile, die Lasten über Personen tragen.</p>
+  <label class="check"><input type="checkbox" id="sicher"> Das Teil ist <b>nicht</b> sicherheitsrelevant. Mir ist klar, dass es ein Kunststoff-Nachbau und kein Originalteil ist.</label>
+  <label class="check"><input type="checkbox" id="daten"> Meine Angaben und Fotos dürfen für die Anfrage gespeichert werden.</label>
+  <button class="knopf" id="los">✅ Anfrage speichern</button>
+  <p class="hinweis" style="margin-top:8px">Es entsteht <b>eine Datei</b> mit Fotos und Angaben. Diese Datei bitte per E-Mail oder Messenger an mich schicken.</p>
+  <div class="ok" id="ok"></div></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s); const F = []; let schaden = 'gebrochen';
+document.querySelectorAll('#schaden button').forEach(b => b.onclick = () => { schaden = b.dataset.s; document.querySelectorAll('#schaden button').forEach(x => x.classList.toggle('an', x === b)); });
+function verkleinern(f) {
+  return new Promise((ok) => { const u = URL.createObjectURL(f), i = new Image();
+    i.onload = () => { const k = Math.min(1, 1600 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.82)); };
+    i.onerror = () => ok(null); i.src = u; });
+}
+function malen() { $('#fotos').innerHTML = F.map((d, i) => `<div><img src="${d}"><b data-w="${i}">×</b></div>`).join(''); document.querySelectorAll('[data-w]').forEach(x => x.onclick = () => { F.splice(+x.dataset.w, 1); malen(); }); }
+$('#fotoKnopf').onclick = () => $('#datei').click();
+$('#datei').onchange = async (e) => { for (const f of [...e.target.files].slice(0, 8 - F.length)) { const d = await verkleinern(f); if (d) F.push(d); } malen(); e.target.value = ''; };
+$('#los').onclick = async () => {
+  const v = (id) => $('#' + id).value.trim();
+  if (!v('name') || !v('kontakt')) return alert('Bitte Name und E-Mail/Telefon angeben.');
+  if (!F.length) return alert('Bitte mindestens ein Foto hinzufügen.');
+  if (!$('#sicher').checked || !$('#daten').checked) return alert('Bitte die beiden Häkchen unter „Wichtig“ setzen.');
+  const daten = { art: 'reparatur-anfrage', version: 1, datum: new Date().toISOString(), name: v('name'), kontakt: v('kontakt'), teil: v('teil'), original: v('original'),
+    schaden, text: v('text'), einsatz: $('#einsatz').value, aussen: v('aussen'), masse: v('masse'), nicht_sicherheitsrelevant: true, bilder: F };
+  const blob = new Blob([JSON.stringify(daten)], { type: 'application/json' });
+  const name = 'Reparatur-Anfrage_' + (v('name').replace(/[^\wäöüÄÖÜß-]+/g, '_') || 'Kunde') + '.json';
+  const datei = new File([blob], name, { type: 'application/json' });
+  const laden = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
+  let geteilt = false;
+  if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+    try { await navigator.share({ files: [datei], title: 'Reparatur-Anfrage' }); geteilt = true; }
+    catch (e) { if (e.name === 'AbortError') return; laden(); } // abgebrochen: nichts melden, sonst als Datei sichern
+  } else laden();
+  $('#ok').style.display = 'block';
+  $('#ok').innerHTML = geteilt ? '✅ Übergeben. Falls Sie die Datei nur gesichert haben, schicken Sie sie mir bitte noch. Vielen Dank!'
+    : `✅ Gespeichert als <b>${name}</b>. Bitte diese Datei an mich schicken (E-Mail-Anhang oder Messenger). Vielen Dank!`;
+};
+</script></body></html>
